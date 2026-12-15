@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
+import { startGrow } from "./grow";
 
 const SRC = "/img/ui-bonsai-branch.webp";
 const RATIO = 622 / 900; // branch image height / width; the painting fills its whole box
@@ -24,8 +25,9 @@ const PATTERN = [
   { x: -115, w: 320 },
 ];
 
-/** Everything that counts as text: branches may sit behind paintings, never behind these. */
-const TEXT = ".item-name, .item-price, .item-note, .customise, .temp-tag, .temp-toggle, .logo, .tabs";
+/** Everything that counts as text (plus the header branches, so edges don't tangle with them):
+ *  branches may sit behind paintings, never behind these. */
+const TEXT = ".item-name, .item-price, .item-note, .customise, .temp-tag, .temp-toggle, .logo, .tabs, .edge-head";
 const MARGIN = 8; // px of clear paper kept around text
 const MIN_VISIBLE = 36; // don't bother showing a sliver
 const NUDGES = [0, -35, 35, -70, 70, -105, 105];
@@ -118,7 +120,23 @@ export function BonsaiEdges() {
   );
 }
 
-/** Two branches flanking the logo. */
-export function BonsaiHeader({ side }: { side: "left" | "right" }) {
-  return <img className={`edge-head edge-head-${side}`} src={SRC} alt="" aria-hidden="true" />;
+/**
+ * Two branches growing out of the logo: trunks face it (left one mirrored), placed absolutely
+ * around the logo so they never affect layout. On the first visit of a session they are
+ * painted in from the trunk outwards (see grow.ts); the logo is visible throughout.
+ */
+export function HeaderBranches() {
+  const left = useRef<HTMLImageElement>(null);
+  const right = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    startGrow([left.current, right.current]);
+  }, []);
+
+  return (
+    <>
+      <img ref={left} className="edge-head edge-head-left" src="/img/ui-bonsai-head-l.webp" alt="" aria-hidden="true" width={720} height={498} />
+      <img ref={right} className="edge-head edge-head-right" src="/img/ui-bonsai-head-r.webp" alt="" aria-hidden="true" width={720} height={498} />
+    </>
+  );
 }

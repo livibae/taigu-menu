@@ -15,3 +15,7 @@ menu-images/original-menu-images
 # Local Claude Code settings and Next.js-generated agent notes
 .claude/
 AGENTS.md
+
+# Playwright output
+test-results/
+playwright-report/

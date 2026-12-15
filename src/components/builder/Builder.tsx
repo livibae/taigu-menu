@@ -19,8 +19,9 @@ import {
   setTemp,
   summaryLine,
   sweets,
-  toppings,
   toppingState,
+  toppingsFor,
+  toppings,
   total,
   type BaseId,
   type Drink,
@@ -31,6 +32,7 @@ import {
 import { TempToggle } from "../MenuItemCard";
 import ToppingTile from "./ToppingTile";
 import StepPicker from "./StepPicker";
+import { playShake } from "./shake";
 
 export type BuilderView = "edit" | "order";
 
@@ -80,6 +82,20 @@ export default function Builder({ base, temp, view, onView, onClose }: Props) {
   useEffect(() => {
     dialogRef.current?.scrollTo({ top: 0 });
   }, [view]);
+
+  // Order screen: "shake and mix" the painting once on every entry. The counter keys the
+  // painting so each "Order it" (including after "Edit drink") restarts the animation.
+  const orderArt = useRef<HTMLImageElement>(null);
+  const [orderEntry, setOrderEntry] = useState(0);
+  useEffect(() => {
+    if (view === "order") setOrderEntry((n) => n + 1);
+  }, [view]);
+  useEffect(() => {
+    if (view !== "order" || orderEntry === 0) return;
+    const anim = playShake(orderArt.current, drink.temp);
+    return () => anim?.cancel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- replay per entry, not per option change
+  }, [orderEntry]);
 
   const tempControl = b.frappe ? (
     <span className="temp-tag iced fixed-temp">Iced</span>
@@ -214,7 +230,7 @@ export default function Builder({ base, temp, view, onView, onClose }: Props) {
               <section {...pane("toppings")} aria-label="Toppings">
                 <h2 className="opt-h centre">Toppings</h2>
                 <div className="tray">
-                  {toppings.map((t) => (
+                  {toppingsFor(drink).map((t) => (
                     <ToppingTile
                       key={t.id}
                       topping={t}
@@ -224,6 +240,16 @@ export default function Builder({ base, temp, view, onView, onClose }: Props) {
                       onRemove={() => setDrink((d) => removeTopping(d, t.id))}
                     />
                   ))}
+                  {/* Hot lattes: cold-only toppings are hidden, not disabled. Invisible
+                      placeholders keep their slots so the two hot toppings sit exactly where
+                      the first two tiles are on iced drinks, and the tray keeps its shape. */}
+                  {toppings
+                    .filter((t) => !toppingsFor(drink).includes(t))
+                    .map((t) => (
+                      <div key={t.id} className="tile-ghost" aria-hidden="true" inert>
+                        <ToppingTile topping={t} state="unavailable" dropTarget={stageRef} onAdd={() => {}} onRemove={() => {}} />
+                      </div>
+                    ))}
                 </div>
               </section>
               <div className="b-opts">
@@ -248,16 +274,15 @@ export default function Builder({ base, temp, view, onView, onClose }: Props) {
       ) : (
         <div className="b-order fade">
           <div className="b-order-stage">
-            <img className="b-drink" src={src(image)} alt={title} />
+            <img ref={orderArt} key={orderEntry} className="b-drink" src={src(image)} alt={title} />
           </div>
-          <p className="greeting">こんにちは! my order is</p>
+          <p className="greeting">こんにちは! My order is</p>
           <h1 className="b-order-name brush green">{title}</h1>
           <span className="b-order-total">{formatPrice(total(drink))}</span>
           <ul className="b-rows" aria-label="Your choices">
             {orderRows(drink).map((r) => (
               <li key={r.label}>
                 {r.label}
-                {r.price ? <span className="row-price">+{formatPrice(r.price)}</span> : null}
               </li>
             ))}
           </ul>

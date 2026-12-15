@@ -149,7 +149,6 @@ a {
 .edge {
   position: absolute;
   height: auto;
-  animation: bfade 0.6s ease;
 }
 .edge-right {
   transform: scaleX(-1);
@@ -161,20 +160,76 @@ a {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  padding: 36px 24px 24px;
+  /* top room for the header branches, which rise above the logo from their trunks */
+  padding: 84px 24px 24px;
+}
+/* Header bonsai geometry: each trunk meets the logo at the height of the ぐ circle.
+   Branches are absolutely placed around the logo, so they never affect layout. */
+.logo-wrap {
+  --logo-h: 150px;
+  --bw: 210px; /* branch width */
+  --gap: 8px; /* clear paper between logo and trunk */
+  --trunk-y: calc(var(--logo-h) * 0.33); /* lower part of the ぐ circle */
+  position: relative;
+  line-height: 0;
 }
 .logo {
-  height: 150px;
+  height: var(--logo-h);
   width: auto;
 }
 .edge-head {
-  width: 240px;
+  position: absolute;
+  width: var(--bw);
+  max-width: none; /* wider than the logo box it's placed in */
   height: auto;
-  margin-top: 60px;
+  /* trunk sits 87% down the branch image (image ratio 498/720) */
+  top: calc(var(--trunk-y) - var(--bw) * 0.6917 * 0.87);
+  pointer-events: none;
 }
 .edge-head-right {
-  transform: scaleX(-1);
+  left: calc(100% + var(--gap));
+  transform-origin: 0% 87%;
+}
+.edge-head-left {
+  right: calc(100% + var(--gap));
+  transform-origin: 100% 87%;
+}
+
+/* ---------- Header bonsai grow (first visit per session; timings in components/grow.ts) ---------- */
+/* only the header branches animate; the side-edge branches are simply there */
+html[data-grow="pending"] .edge-head {
+  opacity: 0;
+}
+html[data-grow="play"] .edge-head {
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: branch-grow 2.2s ease-out both;
+}
+html[data-grow="play"] .edge-head-right {
+  -webkit-mask-image: url("/img/ui-grow-mask-r.png");
+  mask-image: url("/img/ui-grow-mask-r.png");
+  -webkit-mask-position: left bottom;
+  mask-position: left bottom;
+  animation-delay: 0.15s;
+}
+html[data-grow="play"] .edge-head-left {
+  -webkit-mask-image: url("/img/ui-grow-mask-l.png");
+  mask-image: url("/img/ui-grow-mask-l.png");
+  -webkit-mask-position: right bottom;
+  mask-position: right bottom;
+}
+/* paint spreads from the trunk corner to the tips, with a soft watercolour edge */
+@keyframes branch-grow {
+  from {
+    -webkit-mask-size: 0% 0%;
+    mask-size: 0% 0%;
+    transform: scale(0.94);
+  }
+  to {
+    -webkit-mask-size: 280% 280%;
+    mask-size: 280% 280%;
+    transform: none;
+  }
 }
 
 /* ---------- Tab bar ---------- */
@@ -394,15 +449,12 @@ a {
     background-size: 520px auto;
   }
   .masthead {
-    padding: 26px 16px 14px;
-    gap: 4px;
+    padding: 46px 16px 14px;
   }
-  .logo {
-    height: 100px;
-  }
-  .edge-head {
-    width: 118px;
-    margin-top: 40px;
+  .logo-wrap {
+    --logo-h: 100px;
+    --bw: 118px;
+    --gap: 4px;
   }
   .tabbar {
     padding: 8px 8px 16px;
@@ -641,6 +693,10 @@ a {
 }
 
 /* toppings */
+/* hidden (cold-only on hot lattes) but holding its slot in the tray */
+.tile-ghost {
+  visibility: hidden;
+}
 .tray {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -912,9 +968,6 @@ a {
   gap: 6px;
   font-size: 17px;
 }
-.row-price {
-  margin-left: 10px;
-}
 .edit-link {
   margin-top: 14px;
   padding: 0 8px;
@@ -1006,16 +1059,60 @@ a {
     flex: 1 1 auto;
     align-content: space-evenly;
   }
-
-  /* whisk icons + intensity labels say what this is; heading kept for screen readers */
-  .pane-intensity .opt-h {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
+  /* Latte Taste tab: sweetness + intensity stay together as one group (fixed gap),
+     centred between the tabs and the order bar instead of each taking half the space */
+  .pane-sweet,
+  .pane-intensity {
+    flex: 0 0 auto;
   }
+  .pane-sweet {
+    margin-top: auto;
+  }
+  .pane-intensity {
+    margin-top: 32px;
+    margin-bottom: auto;
+  }
+  /* Hojicha lattes have no intensity: the sweetness slider sits nearer the tabs, with
+     spare height split 3 : 7 above : below (same treatment as the Milk tab) */
+  .b-edit:not(.is-frappe):not(:has(.pane-intensity)) .pane-sweet {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    margin-top: -18px; /* cancel the section gap so the split is exact */
+    padding-top: 0;
+    padding-bottom: 0;
+    gap: 0;
+  }
+  .b-edit:not(.is-frappe):not(:has(.pane-intensity)) .pane-sweet::before,
+  .b-edit:not(.is-frappe):not(:has(.pane-intensity)) .pane-sweet::after {
+    content: "";
+  }
+  .b-edit:not(.is-frappe):not(:has(.pane-intensity)) .pane-sweet::before {
+    flex: 3 1 0;
+  }
+  .b-edit:not(.is-frappe):not(:has(.pane-intensity)) .pane-sweet::after {
+    flex: 7 1 0;
+  }
+  /* Latte Milk tab: the list sits nearer the tabs. Spare height splits 3 : 7 between
+     the gap above the list (from the tabs) and the gap below it (to the order bar). */
+  .b-edit:not(.is-frappe) .pane-milk {
+    justify-content: flex-start;
+    /* drop the fixed space above (8px padding + the 18px section gap) so the
+       3 : 7 split is exact rather than skewed by it */
+    padding-top: 0;
+    margin-top: -18px;
+    gap: 0;
+  }
+  .b-edit:not(.is-frappe) .pane-milk::before,
+  .b-edit:not(.is-frappe) .pane-milk::after {
+    content: "";
+  }
+  .b-edit:not(.is-frappe) .pane-milk::before {
+    flex: 3 1 0;
+  }
+  .b-edit:not(.is-frappe) .pane-milk::after {
+    flex: 7 1 0;
+  }
+
 
   /* Frappes: no tabs — milk and whipped cream (their only options) side by side
      in two columns, headings on the same line. Spare height splits into three
@@ -1246,6 +1343,13 @@ a {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  /* belt and braces: the inline script already skips the grow for reduced motion */
+  .edge-head {
+    animation: none !important;
+    opacity: 1 !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
   }
   .brush::before {
     animation: none;

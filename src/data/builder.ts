@@ -87,6 +87,10 @@ const byId = (id: ToppingId) => toppings.find((t) => t.id === id)!;
 export const chosenToppings = (d: Drink) => (bases[d.base].frappe ? [] : d.toppings.map(byId));
 
 export type ToppingState = "on" | "available" | "unavailable";
+/** Toppings offered for this drink: hot lattes only show the hot-friendly ones
+ *  (cold-only toppings are hidden, not shown disabled). */
+export const toppingsFor = (d: Drink) => (d.temp === "hot" ? toppings.filter((t) => !t.coldOnly) : toppings);
+
 export const toppingState = (d: Drink, t: Topping): ToppingState => {
   if (d.toppings.includes(t.id)) return "on";
   if (d.temp === "hot" && t.coldOnly) return "unavailable";

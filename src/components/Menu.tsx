@@ -6,7 +6,7 @@ import { sections } from "@/data/menu";
 import { isBaseId, type BaseId, type Temp } from "@/data/builder";
 import TabBar from "./TabBar";
 import MenuItemCard from "./MenuItemCard";
-import { BonsaiEdges, BonsaiHeader } from "./Bonsai";
+import { BonsaiEdges, HeaderBranches } from "./Bonsai";
 import Builder, { type BuilderView } from "./builder/Builder";
 
 type Open = { base: BaseId; temp: Temp; view: BuilderView } | null;
@@ -87,9 +87,10 @@ export default function Menu() {
       <div className="page" inert={!!open}>
         <BonsaiEdges />
         <header className="masthead">
-          <BonsaiHeader side="left" />
-          <img src="/img/ui-logo.png" alt="Taigu 大愚" className="logo" width={639} height={1344} />
-          <BonsaiHeader side="right" />
+          <div className="logo-wrap">
+            <img src="/img/ui-logo.png" alt="Taigu 大愚" className="logo" width={639} height={1344} />
+            <HeaderBranches />
+          </div>
         </header>
 
         <TabBar sections={sections.map(({ id, title }) => ({ id, title }))} />

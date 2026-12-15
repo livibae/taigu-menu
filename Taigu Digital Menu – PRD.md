@@ -168,7 +168,7 @@ Four drinks can be customised: matcha latte, hojicha latte, matcha frappe and ho
 - Layout, desktop (lattes): three columns, with toppings on the left, the drink in the centre and options on the right. The options column is as tall as the drink column (Iced/Hot tag down to "Order it") and its groups are evenly spaced down it: equal gaps above milk, between each group and below the last.
 - Layout, desktop (frappes): two columns, with the drink on the left half and milk and whipped cream on the right half, evenly spaced the same way (gap · milk · gap · cream · gap). The pair is narrower than the latte layout so it sits centred as a group.
 - Layout, mobile: the drink on top, options below, and a pinned bottom bar (price left, "Order it" centred, restart right); the drink and the open options always fit on one screen, without page scroll.
-  - Lattes: options sit in three tabs under the drink: Toppings, Milk, Taste. The open panel fills the space down to the bar, with its contents evenly spread. Taste shows sweetness, then matcha intensity, with no subheadings (the tab, icons and labels name them).
+  - Lattes: options sit in three tabs under the drink: Toppings, Milk, Taste. The open panel fills the space down to the bar, with its contents evenly spread. Milk: spare height splits 3 : 7 above and below the list, so it sits nearer the tabs. Taste: on matcha lattes, sweetness then matcha intensity (with a "Matcha intensity" subheading) as one group with a fixed gap; on hojicha lattes the single sweetness slider uses the same 3 : 7 split as Milk.
   - Frappes: no tabs. Milk and Whipped cream sit side by side in two columns, each with a heading on the same line. Spare height splits into three equal gaps: above the drink, between the drink and the options, and between the options and the bar.
   - The drink painting is the same size for lattes and frappes (up to 312 px, smaller on short screens).
 - Centre: the drink painting, its name, the live total and a one-line summary (e.g. "Oat milk · rich · less sweet"; frappes: "Oat milk · no whipped cream"). The painting swaps to the matching finished painting as toppings or cream change. On mobile the name and summary are hidden to give the painting room (kept for screen readers).
@@ -194,14 +194,15 @@ Four drinks can be customised: matcha latte, hojicha latte, matcha frappe and ho
 ### B3. Order screen
 
 - The side panels hide; the × stays top right.
-- Centred, top to bottom: the drink painting (larger), "こんにちは! my order is" in small black text, the drink name on the green wash in white, the total, then the chosen options with any add-on prices.
-- Drink names: "Iced matcha latte", "Hot hojicha latte", "Matcha frappe". Latte options read, for example: "Oat milk +0.75", "Rich matcha" (matcha lattes only), "Less sweet", "Mochi dango +1.00". Frappe options are milk and cream only, e.g. "Oat milk +0.75", "Whipped cream" or "No whipped cream".
+- Centred, top to bottom: the drink painting (larger), "こんにちは! My order is" in small black text, the drink name on the green wash in white, the total, then the chosen options as plain text, with no per-option prices (the total already includes them).
+- Drink names: "Iced matcha latte", "Hot hojicha latte", "Matcha frappe". Latte options read, for example: "Oat milk", "Rich matcha" (matcha lattes only), "Less sweet", "Mochi dango". Frappe options are milk and cream only, e.g. "Oat milk", "Whipped cream" or "No whipped cream".
 - A green, underlined "Edit drink" link returns to customise with every choice kept.
 
 ### B4. Rules
 
 - Each latte takes at most one top topping (mochi dango, ube foam or black sesame foam) and one bottom topping (strawberry jam, adzuki red beans, peach purée or mango purée).
-- Toppings that become unavailable stay visible but are disabled at 50% opacity: the rest of a group once one is picked, and on hot lattes everything except mochi dango and adzuki red beans. Switching to Hot removes any cold-only topping already picked.
+- Toppings that become unavailable because of a group (the rest of a group once one is picked) stay visible but are disabled at 50% opacity.
+- Hot lattes hide the cold-only toppings entirely and show only mochi dango and adzuki red beans, in the first two tile positions (exactly where they sit on iced drinks), so the tray does not reflow. Switching to Hot removes any cold-only topping already picked.
 - Frappes are iced only and offer milk and whipped cream only: no toppings, intensity or sweetness. Hojicha drinks have no intensity option.
 - Only toppings and whipped cream change the painting; milk, intensity and sweetness don't.
 - The squeeze-the-cream animation and shake-to-order are not in this release.
@@ -271,7 +272,9 @@ The menu should feel like being in the café: minimal, calm and natural, with ru
 The menu sits on clean washi paper, with the painted bonsai only around the edges.
 
 - Background: the washi texture (background/washi-paper.jpeg) fills the page; the centre stays clear.
-- Bonsai: branches (background/bonsai.png) flank the logo and line both side edges, including on smaller screens and mobile.
+- Bonsai: branches (background/bonsai.png) line both side edges, including on smaller screens and mobile, and never sit behind text.
+- Header branches grow out of the logo: the right one as painted (trunk next to the logo), the left one mirrored. Each trunk meets the logo at the height of the ぐ circle with a small gap, and its cut end fades in over the first 15% so it seems to emerge rather than start with a stump.
+- On the first visit of a browser session, the header branches are painted in from trunk to tips (soft, irregular watercolour edge, a slight scale from 0.94, 2.2 s ease-out, right branch 150 ms after the left). The side-edge branches don't animate; they are there from the first load. The logo, tabs and items are visible and usable throughout. Skipped with reduced motion, on later visits in the session, or if the images aren't ready within 1.5 s.
 - Items: no cards, no section headings. The painting, name and price sit directly on the paper in a 4-column grid on desktop (3 below 1100 px, 2 below 760 px).
 - Tab bar: sticky, over a soft paper-coloured fade so the items scroll under it cleanly.
 
@@ -312,7 +315,7 @@ Seven colours. Every text colour passes WCAG AA (4.5:1) on the beige background,
 | Iced/Hot switch (lattes) | Selected: white text on the iced blue or strawberry red wash; unselected: ink black text |
 | "Customise" button | White text on the matcha green wash, centred |
 | Dismiss × | Painted, ink black |
-| Topping and milk options | Ink black names and prices; selected: white name on the matcha green wash; unavailable: the whole option at 50% opacity |
+| Topping and milk options | Ink black names and prices; selected: white name on the matcha green wash; unavailable (group rule): the whole option at 50% opacity; cold-only toppings are hidden on hot lattes |
 | Remove-topping × | Painted, ink black, small |
 | Intensity and sweetness | Labels ink black; selected label matcha green and bold; Minimal at 35% opacity; note in warm grey |
 | Sliders | Painted light wood brown track; painted matcha green knob, with a pale green halo while dragging |

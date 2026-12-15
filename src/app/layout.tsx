@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Courier_Prime } from "next/font/google";
 import "./globals.css";
+import { initScript } from "@/components/grow";
 
 // PRD: all text in Courier Prime, regular weight; bold only for the selected intensity/sweetness label.
 const courier = Courier_Prime({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-courier", display: "swap" });
@@ -25,7 +26,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={courier.variable}>
+    // data-grow is set by the inline script before first paint (header bonsai animation)
+    <html lang="en" className={courier.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: initScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );
