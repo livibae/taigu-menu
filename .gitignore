@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+.vercel
+.env*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+# Source paintings are ~700 MB; the web copies live in public/img (npm run images).
+menu-images/watercolour-images
+menu-images/background
+menu-images/ui-components
+menu-images/original-menu-images
+
+# Local Claude Code settings and Next.js-generated agent notes
+.claude/
+AGENTS.md
