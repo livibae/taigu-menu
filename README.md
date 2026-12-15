@@ -21,7 +21,7 @@ The look is meant to feel like the café itself: calm, minimal, rustic wood and 
 | --- | --- |
 | Inspiration and research | Pinterest and a Miro board for mood, references and organising ideas |
 | Planning, PRD and prototypes | Claude for planning, writing the PRD and structuring the project; Claude Design for the hi-fi prototypes |
-| Illustrations | Gemini, turning photos of the real menu items into watercolour paintings, guided by a watercolour skill (`watercolor-obj`) |
+| Illustrations | Gemini, turning photos of the real menu items into watercolour paintings, guided by a watercolour skill (`watercolor-obj`) from https://github.com/morikyl/skills/tree/main/watercolor-skills |
 | Build | Claude Code |
 | Code | Next.js, React and TypeScript, deployed on Vercel. Vitest for unit tests, Playwright for end-to-end tests. |
 
